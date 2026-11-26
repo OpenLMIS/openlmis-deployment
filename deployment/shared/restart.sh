@@ -12,6 +12,20 @@ USE_ENV_MSG="Will use whatever is in the env file."
 docker rm $(docker ps -aq)
 docker rmi $(docker images -aq)
 
+# Data profiles load test data into an empty database; drop them all to keep the data.
+DATA_PROFILES=" base-data demo-data functional-test-data edge-case-data performance-data "
+strip_data_profiles() {
+  local kept=() profile
+  IFS=',' read -ra ALL_PROFILES <<< "$1"
+  for profile in "${ALL_PROFILES[@]}"; do
+    profile="${profile//[[:space:]]/}"
+    if [ -n "$profile" ] && [[ "$DATA_PROFILES" != *" $profile "* ]]; then
+      kept+=("$profile")
+    fi
+  done
+  (IFS=','; echo "${kept[*]}")
+}
+
 # get spring_profiles_active from env file
 PROFILES=`cat .env settings.env | grep -v '^#' | grep spring_profiles_active | sed -e s/.*=//`
 : "${PROFILES:?Need to set spring_profiles_active - could not parse}"
@@ -23,8 +37,7 @@ if [ "$KEEP_OR_WIPE" == "wipe" ]; then
   PROFILES="${PROFILES//production}"
 elif [ "$KEEP_OR_WIPE" == "keep" ]; then
   echo "$KEEP_MSG"
-  PROFILES="${PROFILES//demo-data}"
-  PROFILES="${PROFILES//performance-data}"
+  PROFILES=$(strip_data_profiles "$PROFILES")
   if [[ $PROFILES != *"production"* ]]; then
     PROFILES="$PROFILES,production"
   fi

@@ -23,6 +23,20 @@ echo "Mode: $KEEP_OR_RESTORE"
 echo "Base Dir: $BASE_DIR"
 echo "========================================"
 
+# Data profiles load test data into an empty database; drop them all to keep the data.
+DATA_PROFILES=" base-data demo-data functional-test-data edge-case-data performance-data "
+strip_data_profiles() {
+  local kept=() profile
+  IFS=',' read -ra ALL_PROFILES <<< "$1"
+  for profile in "${ALL_PROFILES[@]}"; do
+    profile="${profile//[[:space:]]/}"
+    if [ -n "$profile" ] && [[ "$DATA_PROFILES" != *" $profile "* ]]; then
+      kept+=("$profile")
+    fi
+  done
+  (IFS=','; echo "${kept[*]}")
+}
+
 PROFILES=""
 if [ -f "$ENV_PATH/.env" ]; then
     PROFILES=$(grep -v '^#' "$ENV_PATH/.env" | grep spring_profiles_active | sed -e 's/.*=//')
@@ -50,9 +64,8 @@ else
   echo ">>> MODE: KEEP"
   echo "Restarting services only. Preserving data."
 
-  # Remove 'demo-data' and 'performance-data' profiles if active
-  PROFILES="${PROFILES//demo-data/}"
-  PROFILES="${PROFILES//performance-data/}"
+  # Remove the data profiles (base-data, demo-data, ...) if active
+  PROFILES=$(strip_data_profiles "$PROFILES")
 
   # Safety check
   if [[ "$PROFILES" != *"production"* ]]; then
