@@ -7,6 +7,5 @@ export DOCKER_CERT_PATH="${PWD}/credentials"
 ../shared/init_env_gh.sh
 
 ../shared/pull_images.sh $1
-/usr/local/bin/docker-compose build --pull reference-ui
 
 ../shared/restart.sh $1
