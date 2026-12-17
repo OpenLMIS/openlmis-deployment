@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="referrer" content="no-referrer">
+    <title>OpenLMIS</title>
+    <script>
+      // Old links keep their page after "#", which only the browser can see.
+      var go = function (path) { location.replace('/v2/' + path); };
+      var openOldLink = function () { go(location.hash); };
+      var reset = /^#!\/resetPassword\/([\w-]+)\/?(?:\?|$)/.exec(location.hash);
+      try {
+        // A saved new UI may be too old to know old links, but it knows its own reset page.
+        (reset ? navigator.serviceWorker.getRegistration('/v2/') : Promise.resolve()).then(function (saved) {
+          var known = saved && saved.active && /\/v2\/$/.test(saved.scope);
+          go(known ? 'reset-password/' + reset[1] : location.hash);
+        }).catch(openOldLink);
+      } catch (unavailable) {
+        openOldLink();
+      }
+    </script>
+  </head>
+  <body>
+    <noscript><a href="/v2/">OpenLMIS</a></noscript>
+  </body>
+</html>

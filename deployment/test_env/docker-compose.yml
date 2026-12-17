@@ -30,7 +30,10 @@ services:
       <<: *logging
 
   reference-ui:
-    image: openlmis/reference-ui:${OL_REFERENCE_UI_VERSION}
+    build:
+      context: ./legacy-ui
+      args:
+        REFERENCE_UI_VERSION: ${OL_REFERENCE_UI_VERSION}
     env_file: settings.env
     depends_on: [consul]
     logging:
@@ -41,6 +44,7 @@ services:
     env_file: settings.env
     environment:
       BASE_PATH: /v2
+      LEGACY_UI_URL: /legacy
     depends_on: [consul]
     logging:
       <<: *logging
